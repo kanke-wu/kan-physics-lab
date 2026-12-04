@@ -1,0 +1,235 @@
+// 凸透镜：核心光学器材（拟物玻璃质感）。
+// 成像计算与渲染完全由「光心 + 物体实际位置」驱动，
+// 物体上下移动时，像与光路同步跟随。
+
+import type { IApparatus, Vec2, RenderContext, SceneContext } from '../types';
+import {
+  computeImaging,
+  traceRays,
+  type ImagingResult,
+  type LensOpticsInput,
+} from '../core/optics';
+import { drawCandleImage, candleTip } from './candle';
+
+let seq = 0;
+
+export class Lens implements IApparatus {
+  readonly id: string;
+  readonly typeId = 'lens';
+  readonly name = '凸透镜';
+  pos: Vec2; // 透镜中心（光心）
+  params: Record<string, number> = { f: 10 }; // 焦距 cm
+  ports = [];
+  angle = 0;
+  size = 1;
+  locked = false;
+
+  constructor(pos: Vec2, id?: string) {
+    this.id = id ?? `lens-${++seq}`;
+    this.pos = { ...pos };
+  }
+
+  /** 找到场景中的蜡烛（物体），有多个时取第一个 */
+  findCandle(ctx: SceneContext): IApparatus | null {
+    return ctx.apparatuses.find((a) => a.typeId === 'candle') ?? null;
+  }
+
+  update(_dt: number, _ctx: SceneContext): void {
+    // 无自身行为
+  }
+
+  draw(rc: RenderContext): void {
+    this.drawLensBody(rc);
+  }
+
+  /** 只画透镜本体 + 焦点标记 */
+  private drawLensBody(rc: RenderContext): void {
+    const { ctx } = rc;
+    const f = this.params.f;
+    const s = rc.toScreen(this.pos);
+    const halfH = 7 * rc.scale;
+    const bulge = 7;
+
+    ctx.save();
+
+    // 支架
+    ctx.strokeStyle = '#3a3d46';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.x - bulge - 6, s.y - halfH - 6);
+    ctx.lineTo(s.x - bulge - 6, s.y - halfH + 2);
+    ctx.moveTo(s.x + bulge + 6, s.y - halfH - 6);
+    ctx.lineTo(s.x + bulge + 6, s.y - halfH + 2);
+    ctx.stroke();
+
+    const body = () => {
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y - halfH);
+      ctx.quadraticCurveTo(s.x - bulge, s.y, s.x, s.y + halfH);
+      ctx.quadraticCurveTo(s.x + bulge, s.y, s.x, s.y - halfH);
+      ctx.closePath();
+    };
+
+    const g = ctx.createRadialGradient(
+      s.x - bulge * 0.4, s.y - halfH * 0.3, 2,
+      s.x, s.y, halfH * 1.3,
+    );
+    g.addColorStop(0, 'rgba(180,215,255,0.30)');
+    g.addColorStop(0.5, 'rgba(120,170,230,0.22)');
+    g.addColorStop(1, 'rgba(70,110,170,0.30)');
+    body();
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.strokeStyle = '#8fb8e8';
+    ctx.lineWidth = 2.5;
+    body();
+    ctx.stroke();
+
+    // 高光
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.x - bulge * 0.7, s.y - halfH * 0.55);
+    ctx.quadraticCurveTo(s.x - bulge * 0.45, s.y, s.x - bulge * 0.7, s.y + halfH * 0.55);
+    ctx.stroke();
+
+    // 竖直虚线
+    ctx.strokeStyle = 'rgba(143,184,232,0.5)';
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y - halfH);
+    ctx.lineTo(s.x, s.y + halfH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 焦点标记 F / F' / 2F
+    const fpx = f * rc.scale;
+    const focusY = s.y + halfH + 10;
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    for (const side of [-1, 1]) {
+      const fx = s.x + side * fpx;
+      ctx.strokeStyle = '#d6a65a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(fx, s.y - 3);
+      ctx.lineTo(fx, s.y + 3);
+      ctx.stroke();
+      ctx.fillStyle = '#d6a65a';
+      ctx.fillText(side < 0 ? 'F' : "F'", fx, focusY);
+      const f2x = s.x + side * 2 * fpx;
+      ctx.strokeStyle = 'rgba(214,166,90,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(f2x, s.y - 3);
+      ctx.lineTo(f2x, s.y + 3);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(214,166,90,0.55)';
+      ctx.fillText('2F', f2x, focusY);
+    }
+
+    ctx.restore();
+  }
+
+  hitTest(p: Vec2): boolean {
+    return Math.abs(p.x - this.pos.x) <= 0.5 && Math.abs(p.y - this.pos.y) <= 4.5;
+  }
+
+  serialize(): unknown {
+    return { typeId: this.typeId, id: this.id, pos: this.pos, params: this.params, angle: this.angle, size: this.size, locked: this.locked };
+  }
+
+  deserialize(data: unknown): void {
+    const d = data as { pos: Vec2; params?: Record<string, number> };
+    this.pos = { ...d.pos };
+    if (d.params) this.params = { ...d.params };
+  }
+}
+
+/**
+ * 透镜成像渲染：找蜡烛 → 算成像 → 画像 → 画光束。
+ * 渲染顺序：先画像，再画光线，保证光路始终压在像的上方，
+ * 三线汇聚点（像顶）清晰可见。
+ */
+export function renderLensImaging(
+  lens: Lens,
+  scene: SceneContext,
+  rc: RenderContext,
+): void {
+  const candle = lens.findCandle(scene);
+  if (!candle) return;
+
+  const input: LensOpticsInput = {
+    opticalCenter: lens.pos,
+    focalLength: lens.params.f,
+    objectBase: candle.pos,
+    objectTip: candleTip(candle),
+    lensHalfHeight: 7, // 与 drawLensBody 的半高一致，保证光线落在透镜内
+  };
+
+  if (input.objectBase.x >= input.opticalCenter.x) return; // 物体不在透镜左侧
+
+  const res: ImagingResult = computeImaging(input);
+  const rays = traceRays(input, res);
+  const { ctx } = rc;
+
+  const screen = (rc: RenderContext, p: Vec2): [number, number] => {
+    const s = rc.toScreen(p);
+    return [s.x, s.y];
+  };
+
+  // ===== 第一步：画像（像在光线下方） =====
+  if (res.kind === 'real') {
+    drawCandleImage(rc, res.imageBase, res.imageTop, scene.time * 6 + 1, { asImage: true, tint: 'real' });
+  } else if (res.kind === 'virtual') {
+    drawCandleImage(rc, res.imageBase, res.imageTop, scene.time * 6 + 1, { ghost: true, asImage: true, tint: 'virtual' });
+  }
+  // res.kind === 'none' 不画像
+
+  // ===== 第二步：画光线（光线压在像上方） =====
+  const drawBeam = (pts: Vec2[], color: string, width: number, alpha = 1) => {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // 光晕
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width + 4;
+    ctx.globalAlpha = alpha * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(...screen(rc, pts[0]));
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(...screen(rc, pts[i]));
+    ctx.stroke();
+    // 主线
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(...screen(rc, pts[0]));
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(...screen(rc, pts[i]));
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  // 实线光束（暖黄）
+  for (const ray of rays) {
+    drawBeam(ray.solid, 'rgba(255,190,70,0.95)', 1.6);
+  }
+  // 虚线反向延长（虚像，冷灰）
+  for (const ray of rays) {
+    if (ray.dashed.length >= 2) {
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(150,165,190,0.7)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(...screen(rc, ray.dashed[0]));
+      for (let i = 1; i < ray.dashed.length; i++) ctx.lineTo(...screen(rc, ray.dashed[i]));
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
