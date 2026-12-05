@@ -1,6 +1,7 @@
 // 刻度尺：拟物木纹尺 + 金属包边，标出光具座刻度（cm）。
 
 import type { IApparatus, Vec2, RenderContext, SceneContext } from '../types';
+import { toLocal } from '../core/hittest';
 
 let seq = 0;
 
@@ -86,10 +87,11 @@ export class Ruler implements IApparatus {
 
   hitTest(p: Vec2): boolean {
     const len = this.params.length;
+    const l = toLocal(this.pos, this.angle, this.size, p);
     return (
-      p.x >= this.pos.x - 0.3 &&
-      p.x <= this.pos.x + len + 0.3 &&
-      Math.abs(p.y - this.pos.y) <= 0.8
+      l.x >= -0.3 &&
+      l.x <= len + 0.3 &&
+      Math.abs(l.y) <= 0.8
     );
   }
 

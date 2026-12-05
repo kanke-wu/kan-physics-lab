@@ -8,6 +8,7 @@
 //   virtual —— 淡紫半透明（虚像，正立）
 
 import type { IApparatus, Vec2, RenderContext, SceneContext } from '../types';
+import { toLocal } from '../core/hittest';
 
 let seq = 0;
 
@@ -28,8 +29,13 @@ export class Candle implements IApparatus {
     this.pos = { ...pos };
   }
 
-  update(dt: number, _ctx: SceneContext): void {
+  update(dt: number, ctx: SceneContext): void {
     this.t += dt;
+    const snap = (ctx as { snapCandleToAxis?: boolean }).snapCandleToAxis;
+    if (snap && ctx.draggingId !== this.id) {
+      const lens = ctx.apparatuses.find((a) => a.typeId === 'lens');
+      if (lens) this.pos.y = lens.pos.y;
+    }
   }
 
   draw(rc: RenderContext): void {
@@ -38,10 +44,11 @@ export class Candle implements IApparatus {
 
   hitTest(p: Vec2): boolean {
     const h = this.params.h;
+    const l = toLocal(this.pos, this.angle, this.size, p);
     return (
-      Math.abs(p.x - this.pos.x) <= 0.6 &&
-      p.y >= this.pos.y - 0.3 &&
-      p.y <= this.pos.y + h + 0.5
+      Math.abs(l.x) <= 0.6 &&
+      l.y >= -0.3 &&
+      l.y <= h + 0.5
     );
   }
 

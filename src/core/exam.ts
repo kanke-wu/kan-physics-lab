@@ -16,6 +16,7 @@ export class ExamPanel {
   private prevBtn!: HTMLElement;
   private nextBtn!: HTMLElement;
   private exitBtn!: HTMLElement;
+  private resetBtn!: HTMLElement;
 
   onExit: (() => void) | null = null;
 
@@ -48,9 +49,10 @@ export class ExamPanel {
 
     this.prevBtn = this.btn('上一题', () => this.goto(this.qIdx - 1));
     this.nextBtn = this.btn('下一题', () => this.goto(this.qIdx + 1));
+    this.resetBtn = this.btn('重新作答', () => this.reset());
     this.exitBtn = this.btn('退出', () => this.onExit?.());
     this.exitBtn.classList.add('exit');
-    btns.append(this.prevBtn, this.nextBtn, this.exitBtn);
+    btns.append(this.prevBtn, this.nextBtn, this.resetBtn, this.exitBtn);
   }
 
   private btn(label: string, onClick: () => void): HTMLElement {
@@ -123,6 +125,13 @@ export class ExamPanel {
       this.feedbackEl.className = 'exam-feedback ok';
       this.scoreEl.textContent = `第 ${this.qIdx + 1} / ${lensExamQuestions.length} 题 · 得分 ${this.score}`;
     }
+  }
+
+  private reset(): void {
+    this.answered = lensExamQuestions.map(() => false);
+    this.score = 0;
+    this.qIdx = 0;
+    this.renderQuestion();
   }
 
   show(): void {

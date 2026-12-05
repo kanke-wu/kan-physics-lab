@@ -551,3 +551,20 @@ canvas {
   background: rgba(229,72,77,0.25);
   border-color: rgba(229,72,77,0.5);
 }
+
+/* ---- 大厅使用说明按钮 ---- */
+.lobby-help {
+  display: block;
+  margin: 0 auto 20px;
+  padding: 8px 20px;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 20px;
+  background: rgba(255,255,255,0.06);
+  color: #c0c7d2;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lobby-help:active {
+  background: rgba(59,130,246,0.25);
+}

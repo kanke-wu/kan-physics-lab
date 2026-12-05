@@ -5,8 +5,9 @@
 //   虚像（u<f）：发散光斑 + 提示「虚像无法用光屏承接」
 
 import type { IApparatus, Vec2, RenderContext, SceneContext } from '../types';
+import { toLocal } from '../core/hittest';
 import { computeImaging, type LensOpticsInput } from '../core/optics';
-import { drawCandleSkeuo, candleTip } from './candle';
+import { drawCandleImage, candleTip } from './candle';
 
 let seq = 0;
 
@@ -99,7 +100,8 @@ export class Screen implements IApparatus {
 
   hitTest(p: Vec2): boolean {
     const h = this.params.h;
-    return Math.abs(p.x - this.pos.x) <= 0.8 && Math.abs(p.y - this.pos.y) <= h / 2 + 0.5;
+    const l = toLocal(this.pos, this.angle, this.size, p);
+    return Math.abs(l.x) <= 0.8 && Math.abs(l.y) <= h / 2 + 0.5;
   }
 
   serialize(): unknown {
@@ -150,9 +152,9 @@ export function renderScreenProjection(
 
     if (Math.abs(d) < 0.4) {
       // 清晰倒立实像（青绿冷色，与物体区分）
-      const imgH = Math.abs(res.imageHeight);
       const imgBase: Vec2 = { x: screen.pos.x, y: res.imageBase.y };
-      drawCandleSkeuo(rc, imgBase, imgH, scene.time * 6 + 1, { flip: true, asImage: true, tint: 'real' });
+      const imgTip: Vec2 = { x: screen.pos.x, y: res.imageTop.y };
+      drawCandleImage(rc, imgBase, imgTip, scene.time * 6 + 1, { asImage: true, tint: 'real' });
     } else {
       // 模糊光斑（弥散圆）
       const spread = Math.abs(d);

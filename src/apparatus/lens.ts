@@ -3,6 +3,7 @@
 // 物体上下移动时，像与光路同步跟随。
 
 import type { IApparatus, Vec2, RenderContext, SceneContext } from '../types';
+import { toLocal } from '../core/hittest';
 import {
   computeImaging,
   traceRays,
@@ -135,7 +136,8 @@ export class Lens implements IApparatus {
   }
 
   hitTest(p: Vec2): boolean {
-    return Math.abs(p.x - this.pos.x) <= 0.5 && Math.abs(p.y - this.pos.y) <= 4.5;
+    const l = toLocal(this.pos, this.angle, this.size, p);
+    return Math.abs(l.x) <= 0.5 && Math.abs(l.y) <= 4.5;
   }
 
   serialize(): unknown {

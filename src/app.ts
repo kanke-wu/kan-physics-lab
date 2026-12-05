@@ -77,18 +77,21 @@ export class App {
     this.setupExperiment();
     if (m === 'sandbox') {
       this.route = 'sandbox';
+      this.scene.snapCandleToAxis = false;
       this.lobby?.hide();
       this.guided?.hide();
       this.exam?.hide();
       this.setSandboxUI(true);
     } else if (m === 'guided') {
       this.route = 'guided';
+      this.scene.snapCandleToAxis = true;
       this.lobby?.hide();
       this.exam?.hide();
       this.setSandboxUI(false);
       this.guided?.show();
     } else {
       this.route = 'exam';
+      this.scene.snapCandleToAxis = true;
       this.lobby?.hide();
       this.guided?.hide();
       this.setSandboxUI(false);

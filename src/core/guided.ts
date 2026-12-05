@@ -16,6 +16,7 @@ export class GuidedPanel {
   private prevBtn!: HTMLElement;
   private nextBtn!: HTMLElement;
   private exitBtn!: HTMLElement;
+  private doneSteps = new Set<number>();
 
   onExit: (() => void) | null = null;
 
@@ -77,7 +78,8 @@ export class GuidedPanel {
 
   private refreshStep(): void {
     const step: GuidedStep = lensGuidedSteps[this.stepIdx];
-    this.stepEl.textContent = `第 ${this.stepIdx + 1} / ${lensGuidedSteps.length} 步`;
+    this.doneSteps.has(this.stepIdx) && this.doneSteps.add(this.stepIdx);
+    this.stepEl.textContent = `第 ${this.stepIdx + 1} / ${lensGuidedSteps.length} 步 · 已完成 ${this.doneSteps.size} 步`;
     this.titleEl.textContent = step.title;
     this.goalEl.textContent = step.goal;
     this.hintEl.textContent = '💡 ' + step.hint;
@@ -91,6 +93,7 @@ export class GuidedPanel {
     this.prevBtn.classList.toggle('disabled', this.stepIdx === 0);
     this.nextBtn.classList.toggle('disabled', this.stepIdx >= lensGuidedSteps.length - 1);
     // 本步完成时高亮「下一步」
+    if (r.done) this.doneSteps.add(this.stepIdx);
     this.nextBtn.classList.toggle('ready', r.done && this.stepIdx < lensGuidedSteps.length - 1);
   }
 
@@ -100,6 +103,7 @@ export class GuidedPanel {
     const r = step.check(this.scene);
     this.feedbackEl.textContent = r.done ? '✅ ' + r.feedback : r.feedback;
     this.feedbackEl.className = 'guided-feedback ' + (r.done ? 'ok' : '');
+    if (r.done) this.doneSteps.add(this.stepIdx);
     this.nextBtn.classList.toggle('ready', r.done && this.stepIdx < lensGuidedSteps.length - 1);
   }
 

@@ -2,6 +2,7 @@
 // 后续真实器材（透镜、蜡烛等）都遵循同样的 IApparatus 契约。
 
 import type { IApparatus, Vec2, RenderContext, SceneContext } from '../types';
+import { toLocal } from '../core/hittest';
 
 let seq = 0;
 
@@ -39,7 +40,8 @@ export class TestBlock implements IApparatus {
   }
 
   hitTest(p: Vec2): boolean {
-    return Math.abs(p.x - this.pos.x) <= 0.7 && Math.abs(p.y - this.pos.y) <= 0.7;
+    const l = toLocal(this.pos, this.angle, this.size, p);
+    return Math.abs(l.x) <= 0.7 && Math.abs(l.y) <= 0.7;
   }
 
   serialize(): unknown {
