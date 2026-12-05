@@ -18,6 +18,7 @@ export class SelectionUI {
   private scaleBtn!: HTMLElement;
   private activeEdit: EditMode = 'none';
   private lastSelectedId: string | null = null;
+  enabled = true;
 
   constructor(parent: HTMLElement, camera: Camera, scene: Scene, interaction: Interaction) {
     this.camera = camera;
@@ -73,6 +74,10 @@ export class SelectionUI {
 
   /** 每帧更新位置与按钮状态；切换选中物体时重置编辑模式 */
   update(): void {
+    if (!this.enabled) {
+      this.el.style.display = 'none';
+      return;
+    }
     const a = this.scene.get(this.scene.selectedId ?? '');
     if (!a) {
       this.el.style.display = 'none';
@@ -100,6 +105,10 @@ export class SelectionUI {
     this.lockBtn.classList.toggle('active', a.locked);
     this.rotateBtn.classList.toggle('active', this.activeEdit === 'rotate');
     this.scaleBtn.classList.toggle('active', this.activeEdit === 'scale');
+  }
+
+  setEnabled(v: boolean): void {
+    this.enabled = v;
   }
 
   dispose(): void {

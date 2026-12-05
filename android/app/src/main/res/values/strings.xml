@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">物理实验室</string>
+    <string name="title_activity_main">物理实验室</string>
+    <string name="package_name">com.kanke.physicslab</string>
+    <string name="custom_url_scheme">com.kanke.physicslab</string>
+</resources>

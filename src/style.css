@@ -305,3 +305,249 @@ canvas {
   border-color: #3b82f6;
   box-shadow: 0 0 0 2px rgba(59,130,246,0.4);
 }
+
+/* ---- 大厅 ---- */
+.lobby {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #1c1e24 0%, #141519 55%, #0a0a0d 100%);
+  z-index: 20;
+}
+
+.lobby-inner {
+  text-align: center;
+  padding: 20px;
+}
+
+.lobby-title {
+  font-size: 32px;
+  color: #f0f2f6;
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.lobby-sub {
+  font-size: 15px;
+  color: #8a94a6;
+  margin: 0 0 28px;
+}
+
+.lobby-cards {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.lobby-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 180px;
+  padding: 24px 16px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  background: rgba(30,34,42,0.9);
+  color: #e6e9ef;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.lobby-card:active {
+  transform: scale(0.96);
+  border-color: #3b82f6;
+}
+
+.lobby-icon {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.lobby-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.lobby-desc {
+  font-size: 12px;
+  color: #8a94a6;
+  line-height: 1.5;
+}
+
+/* ---- 探究模式面板（底部居中） ---- */
+.guided-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 24px));
+  background: rgba(20,22,28,0.95);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 14px;
+  padding: 14px 16px;
+  z-index: 15;
+  color: #e6e9ef;
+}
+
+.guided-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffd98a;
+  margin-bottom: 4px;
+}
+
+.guided-step {
+  font-size: 12px;
+  color: #8a94a6;
+  margin-bottom: 8px;
+}
+
+.guided-goal {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.guided-hint {
+  font-size: 12px;
+  color: #8a94a6;
+  margin-bottom: 8px;
+}
+
+.guided-feedback {
+  font-size: 13px;
+  color: #c0c7d2;
+  margin-bottom: 10px;
+  min-height: 18px;
+}
+
+.guided-feedback.ok {
+  color: #7ee8b8;
+}
+
+.guided-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.guided-btn {
+  flex: 1;
+  padding: 9px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  color: #e6e9ef;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.guided-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.guided-btn.ready {
+  background: rgba(59,130,246,0.5);
+  border-color: #3b82f6;
+}
+
+.guided-btn.exit {
+  background: rgba(229,72,77,0.25);
+  border-color: rgba(229,72,77,0.5);
+}
+
+/* ---- 考试模式面板（底部居中） ---- */
+.exam-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 24px));
+  background: rgba(20,22,28,0.95);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 14px;
+  padding: 14px 16px;
+  z-index: 15;
+  color: #e6e9ef;
+}
+
+.exam-score {
+  font-size: 13px;
+  color: #ffd98a;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.exam-text {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.exam-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  color: #e6e9ef;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.exam-option:active {
+  background: rgba(59,130,246,0.3);
+}
+
+.exam-operate-tip {
+  font-size: 13px;
+  color: #8a94a6;
+  padding: 8px 0;
+}
+
+.exam-feedback {
+  font-size: 13px;
+  margin: 8px 0;
+  min-height: 18px;
+}
+
+.exam-feedback.ok {
+  color: #7ee8b8;
+}
+
+.exam-feedback.wrong {
+  color: #ff8a8a;
+}
+
+.exam-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.exam-btn {
+  flex: 1;
+  padding: 9px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  color: #e6e9ef;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.exam-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.exam-btn.exit {
+  background: rgba(229,72,77,0.25);
+  border-color: rgba(229,72,77,0.5);
+}

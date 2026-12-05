@@ -1,0 +1,8 @@
+{
+  "appId": "com.kanke.physicslab",
+  "appName": "物理实验室",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

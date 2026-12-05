@@ -54,7 +54,7 @@ export class Toolbar {
     this.menu.classList.toggle('open', open);
   }
 
-  private setupLensDemo(): void {
+  setupLensDemo(): void {
     this.scene.clear();
     const f = 10;
     const lens = createApparatus('lens', { x: 0, y: 0 }, { f });
