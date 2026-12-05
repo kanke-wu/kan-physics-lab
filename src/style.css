@@ -337,24 +337,27 @@ canvas {
 
 .lobby-cards {
   display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+  width: min(560px, 90vw);
+  margin: 0 auto;
 }
 
 .lobby-card {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  width: 180px;
-  padding: 24px 16px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
   border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 16px;
+  border-radius: 12px;
   background: rgba(30,34,42,0.9);
   color: #e6e9ef;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease;
+  text-align: left;
 }
 
 .lobby-card:active {
@@ -362,18 +365,15 @@ canvas {
   border-color: #3b82f6;
 }
 
-.lobby-icon {
-  font-size: 44px;
-  line-height: 1;
-}
-
 .lobby-name {
   font-size: 18px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .lobby-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #8a94a6;
   line-height: 1.5;
 }

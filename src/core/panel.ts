@@ -82,6 +82,24 @@ export class ParamPanel {
     });
     dRow.append(dLabel, dToggle);
     this.panel.appendChild(dRow);
+
+    // 多光线扇开关
+    const rayRow = document.createElement('div');
+    rayRow.className = 'panel-row';
+    const rayLabel = document.createElement('span');
+    rayLabel.className = 'panel-label';
+    rayLabel.textContent = '多光线';
+    const rayToggle = document.createElement('button');
+    rayToggle.className = 'dispersion-toggle';
+    rayToggle.textContent = '关';
+    rayToggle.addEventListener('click', () => {
+      const on = !this.scene.rayFan;
+      this.scene.rayFan = on;
+      rayToggle.textContent = on ? '开' : '关';
+      rayToggle.classList.toggle('on', on);
+    });
+    rayRow.append(rayLabel, rayToggle);
+    this.panel.appendChild(rayRow);
     this.panel.appendChild(hRow);
 
     this.fSlider.addEventListener('input', () => {

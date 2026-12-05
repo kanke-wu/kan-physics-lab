@@ -7,6 +7,7 @@ import { Lens } from './lens';
 import { Candle } from './candle';
 import { Screen } from './screen';
 import { Ruler } from './ruler';
+import { Prism } from './prism';
 
 /** 器材工厂：给定位置与参数，创建一个器材实例 */
 type Factory = (pos: Vec2, params?: Record<string, number>) => IApparatus;
@@ -100,4 +101,14 @@ registerApparatus(
     desc: '水平标尺，标出光具座刻度（cm）',
   },
   (pos) => new Ruler(pos),
+);
+
+registerApparatus(
+  {
+    typeId: 'prism',
+    name: '三棱镜',
+    icon: '△',
+    desc: '白光经两次折射色散成彩虹',
+  },
+  (pos) => new Prism(pos),
 );

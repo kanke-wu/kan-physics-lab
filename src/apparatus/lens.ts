@@ -12,6 +12,7 @@ import {
   focalLengthForWavelength,
   wavelengthToRGB,
   DISPERSION_WAVELENGTHS,
+  refractRayAtLens,
 } from '../core/optics';
 import { drawCandleImage, candleTip } from './candle';
 
@@ -270,6 +271,33 @@ export function renderLensImaging(
       const rrggbb = wavelengthToRGB(wl);
       drawBeam([atLens, end], `rgba(${rrggbb[0]},${rrggbb[1]},${rrggbb[2]},0.9)`, 1.4);
     }
+  }
+  // ===== 多光线扇：从物体顶点发扇形光线，焦距平面法折射（默认关） =====
+  if ((scene as { rayFan?: boolean }).rayFan) {
+    const O = input.opticalCenter;
+    const f = lens.params.f;
+    const tip = input.objectTip;
+    const halfH = input.lensHalfHeight ?? 7;
+    const N = 9; // 扇形光线条数
+    ctx.save();
+    for (let i = 0; i <= N; i++) {
+      const targetY = O.y - halfH + (2 * halfH * i) / N;
+      const dx = O.x - tip.x;
+      if (dx <= 0) continue;
+      const dy = targetY - tip.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const dir: Vec2 = { x: dx / len, y: dy / len };
+      const r = refractRayAtLens(O, f, halfH, tip, dir);
+      if (!r.hitPoint) continue;
+      const ext = Math.max(Math.abs(O.x - tip.x) + 8, 16);
+      const outEnd: Vec2 = {
+        x: r.hitPoint.x + r.outDir.x * ext,
+        y: r.hitPoint.y + r.outDir.y * ext,
+      };
+      drawBeam([tip, r.hitPoint], 'rgba(255,190,70,0.32)', 1.0);
+      drawBeam([r.hitPoint, outEnd], 'rgba(255,190,70,0.32)', 1.0);
+    }
+    ctx.restore();
   }
   // ===== 第三步：流动光点（光沿光线传播的动效） =====
   const flowT = scene.time * 0.7;

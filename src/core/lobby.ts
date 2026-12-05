@@ -39,25 +39,25 @@ export class Lobby {
     inner.appendChild(cards);
 
     cards.appendChild(this.card(
-      '🧪', '自由探索', '随意拖入器材，搭建你自己的实验',
+      '自由探索', '随意拖入器材，搭建你自己的实验',
       'sandbox',
     ));
     cards.appendChild(this.card(
-      '📖', '探究实验', '分步引导，验证凸透镜成像规律',
+      '探究实验', '分步引导，验证凸透镜成像规律',
       'guided',
     ));
     cards.appendChild(this.card(
-      '📝', '考试实验', '完成题目与操作，检验掌握程度',
+      '考试实验', '完成题目与操作，检验掌握程度',
       'exam',
     ));
 
     this.el.appendChild(inner);
   }
 
-  private card(icon: string, title: string, desc: string, mode: EnterMode): HTMLElement {
+  private card(title: string, desc: string, mode: EnterMode): HTMLElement {
     const c = document.createElement('button');
     c.className = 'lobby-card';
-    c.innerHTML = `<div class="lobby-icon">${icon}</div><div class="lobby-name">${title}</div><div class="lobby-desc">${desc}</div>`;
+    c.innerHTML = `<div class="lobby-desc">${desc}</div><div class="lobby-name">${title}</div>`;
     c.addEventListener('click', () => this.onEnter?.(mode));
     return c;
   }

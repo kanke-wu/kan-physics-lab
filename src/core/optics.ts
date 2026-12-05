@@ -216,7 +216,7 @@ const CAUCHY_B = 0.0045;  // μm²
 const REF_WAVELENGTH = 589; // 基准波长（钠黄光，nm）
 
 /** Cauchy 方程求某波长（nm）的折射率 */
-function refractiveIndex(wavelengthNm: number): number {
+export function refractiveIndex(wavelengthNm: number): number {
   const lam = wavelengthNm / 1000; // 转 μm
   return CAUCHY_A + CAUCHY_B / (lam * lam);
 }
@@ -264,3 +264,118 @@ export function wavelengthToRGB(lambda: number): [number, number, number] {
 
 /** 色散用的可见光谱采样波长（nm），红→紫 */
 export const DISPERSION_WAVELENGTHS = [700, 660, 620, 580, 540, 500, 460, 420];
+
+// ============================================================
+// 薄透镜任意光线折射：焦距平面法 + Fresnel 反射率
+// 参考 KineticTactic/Reflecta（BSD-3-Clause）：
+//   PlaneIdealLensSurface.handle() 与 lib/math.ts 的 Fresnel 反射率。
+// 经向量结构适配、偏振平均化后搬入，独立于上方三线追踪，不改变其行为。
+//
+// 焦距平面法（薄透镜性质）：过光心、平行于任意入射光线的辅助线，
+// 与焦平面相交于一点；该入射光线经透镜后，出射方向指向同一点。
+// 数学上保证：从同一物点发出的所有光线汇聚到同一像点（与高斯公式自洽）。
+// ============================================================
+
+/**
+ * Fresnel 反射率（非偏振光，s/p 两偏振平均）。全反射返回 1。
+ * @param thetaI 入射角（弧度，相对表面法线）
+ */
+export function fresnelReflectance(n1: number, n2: number, thetaI: number): number {
+  const sinT = (n1 / n2) * Math.sin(thetaI);
+  if (sinT >= 1) return 1;
+  const thetaT = Math.asin(sinT);
+  const cosI = Math.cos(thetaI);
+  const cosT = Math.cos(thetaT);
+  const rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+  const rp = (n2 * cosI - n1 * cosT) / (n2 * cosI + n1 * cosT);
+  return (rs * rs + rp * rp) / 2;
+}
+
+/**
+ * 焦距平面法：入射光线经竖直薄透镜后的出射方向（单位向量）。
+ * 适用于理想薄透镜（无球差/彗差），f>0 为凸、f<0 为凹。
+ * @param hitPoint 光线与透镜面的交点（已钳制孔径内）
+ * @param dir 入射方向（单位向量）
+ */
+export function refractThroughThinLens(
+  O: Vec2,
+  f: number,
+  hitPoint: Vec2,
+  dir: Vec2,
+): Vec2 {
+  const dx = dir.x;
+  if (Math.abs(dx) < 1e-9) return { x: dir.x, y: dir.y };
+  const r1 = f / dx;
+  const r2 = -f / dx;
+  const r = f > 0 ? Math.max(r1, r2) : Math.min(r1, r2);
+  const fp = { x: O.x + r * dir.x, y: O.y + r * dir.y };
+  const sx = fp.x - hitPoint.x;
+  const sy = fp.y - hitPoint.y;
+  const len = Math.hypot(sx, sy) || 1;
+  const s = f > 0 ? 1 : -1;
+  return { x: (s * sx) / len, y: (s * sy) / len };
+}
+
+/** 单条光线经竖直薄透镜的一次完整折射结果。 */
+export interface RayRefraction {
+  /** 入射点（已钳制孔径内）；null 表示光线未命中透镜 */
+  hitPoint: Vec2 | null;
+  /** 出射方向（单位向量） */
+  outDir: Vec2;
+  /** 该入射角下的 Fresnel 反射率（0~1） */
+  reflectance: number;
+}
+
+/**
+ * 求交 + 孔径钳制 + Fresnel 反射率 + 焦距平面法出射方向，一次算完。
+ * 供「多光线扇」等任意光线追迹复用（单条光线调用一次）。
+ */
+export function refractRayAtLens(
+  O: Vec2,
+  f: number,
+  halfH: number,
+  from: Vec2,
+  dir: Vec2,
+  n1 = 1.0,
+  n2 = 1.5,
+): RayRefraction {
+  if (Math.abs(dir.x) < 1e-9) {
+    return { hitPoint: null, outDir: { x: dir.x, y: dir.y }, reflectance: 0 };
+  }
+  const t = (O.x - from.x) / dir.x;
+  if (t < 0) {
+    return { hitPoint: null, outDir: { x: dir.x, y: dir.y }, reflectance: 0 };
+  }
+  const py = from.y + t * dir.y;
+  const clampedY = Math.min(O.y + halfH, Math.max(O.y - halfH, py));
+  const hit: Vec2 = { x: O.x, y: clampedY };
+  const thetaI = Math.acos(Math.min(1, Math.abs(dir.x)));
+  const reflectance = fresnelReflectance(n1, n2, thetaI);
+  const outDir = refractThroughThinLens(O, f, hit, dir);
+  return { hitPoint: hit, outDir, reflectance };
+}
+
+// ============================================================
+// Snell 定律折射（向量形式），供三棱镜等透射器材复用。
+// 约定：N 为界面法线单位向量，指向「入射光来源介质」一侧
+//      （即 N 与入射方向 I 的点积 < 0）。
+// 全反射（sinθ_t > 1）返回 null。
+// ============================================================
+
+/** Snell 定律：I 入射方向（单位向量），N 法线（指向入射介质），n1 入射介质、n2 出射介质折射率 */
+export function snellRefract(
+  I: Vec2,
+  N: Vec2,
+  n1: number,
+  n2: number,
+): Vec2 | null {
+  const eta = n1 / n2;
+  const cosI = -(I.x * N.x + I.y * N.y);
+  const sinT2 = eta * eta * (1 - cosI * cosI);
+  if (sinT2 > 1) return null; // 全反射
+  const cosT = Math.sqrt(1 - sinT2);
+  return {
+    x: eta * I.x + (eta * cosI - cosT) * N.x,
+    y: eta * I.y + (eta * cosI - cosT) * N.y,
+  };
+}

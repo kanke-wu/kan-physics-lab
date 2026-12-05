@@ -25,6 +25,8 @@ export class Scene implements SceneContext {
   snapCandleToAxis = false;
   /** 白光色散开关 */
   dispersion = false;
+  /** 多光线扇开关（焦距平面法追迹，默认关） */
+  rayFan = false;
   private records: DataRecord[] = [];
 
   add(a: IApparatus): void {
