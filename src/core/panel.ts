@@ -65,6 +65,25 @@ export class ParamPanel {
     hRow.append(hLabel, this.hValue, this.hSlider);
     this.panel.appendChild(hRow);
 
+    // 色散开关
+    const dRow = document.createElement('div');
+    dRow.className = 'panel-row';
+    const dLabel = document.createElement('span');
+    dLabel.className = 'panel-label';
+    dLabel.textContent = '色散';
+    const dToggle = document.createElement('button');
+    dToggle.className = 'dispersion-toggle';
+    dToggle.textContent = '关';
+    dToggle.addEventListener('click', () => {
+      const on = !this.scene.dispersion;
+      this.scene.dispersion = on;
+      dToggle.textContent = on ? '开' : '关';
+      dToggle.classList.toggle('on', on);
+    });
+    dRow.append(dLabel, dToggle);
+    this.panel.appendChild(dRow);
+    this.panel.appendChild(hRow);
+
     this.fSlider.addEventListener('input', () => {
       const lens = this.lens();
       if (lens) lens.params.f = parseFloat(this.fSlider.value);

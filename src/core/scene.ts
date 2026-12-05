@@ -23,6 +23,8 @@ export class Scene implements SceneContext {
   draggingId: string | null = null;
   /** 探究/考试模式下，蜡烛松手自动落回透镜光轴 */
   snapCandleToAxis = false;
+  /** 白光色散开关 */
+  dispersion = false;
   private records: DataRecord[] = [];
 
   add(a: IApparatus): void {

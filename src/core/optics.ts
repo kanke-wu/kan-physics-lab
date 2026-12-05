@@ -205,3 +205,62 @@ function makeRayTo(
 
   return { solid, dashed };
 }
+
+// ============================================================
+// 色散：不同波长折射率不同 → 焦距不同（轴向色差）
+// 采用 Cauchy 方程 n(λ) = A + B/λ²（参考 hasnain7abbas/optics 的做法）
+// ============================================================
+
+const CAUCHY_A = 1.5;     // 无量纲
+const CAUCHY_B = 0.0045;  // μm²
+const REF_WAVELENGTH = 589; // 基准波长（钠黄光，nm）
+
+/** Cauchy 方程求某波长（nm）的折射率 */
+function refractiveIndex(wavelengthNm: number): number {
+  const lam = wavelengthNm / 1000; // 转 μm
+  return CAUCHY_A + CAUCHY_B / (lam * lam);
+}
+
+/** 由基准焦距 f0 求某波长的焦距（薄透镜：f ∝ 1/(n-1)） */
+export function focalLengthForWavelength(f0: number, wavelengthNm: number): number {
+  const nRef = refractiveIndex(REF_WAVELENGTH);
+  const n = refractiveIndex(wavelengthNm);
+  return f0 * (nRef - 1) / (n - 1);
+}
+
+/** 波长（nm）→ RGB（简化彩虹近似，比完整 CIE 表轻量） */
+export function wavelengthToRGB(lambda: number): [number, number, number] {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (lambda >= 380 && lambda < 440) {
+    r = -(lambda - 440) / (440 - 380);
+    b = 1;
+  } else if (lambda < 490) {
+    g = (lambda - 440) / (490 - 440);
+    b = 1;
+  } else if (lambda < 510) {
+    g = 1;
+    b = -(lambda - 510) / (510 - 490);
+  } else if (lambda < 580) {
+    r = (lambda - 510) / (580 - 510);
+    g = 1;
+  } else if (lambda < 645) {
+    r = 1;
+    g = -(lambda - 645) / (645 - 580);
+  } else if (lambda <= 780) {
+    r = 1;
+  }
+
+  let factor = 1;
+  if (lambda >= 380 && lambda < 420) {
+    factor = 0.3 + 0.7 * (lambda - 380) / (420 - 380);
+  } else if (lambda > 700 && lambda <= 780) {
+    factor = 0.3 + 0.7 * (780 - lambda) / (780 - 700);
+  }
+
+  return [Math.round(255 * r * factor), Math.round(255 * g * factor), Math.round(255 * b * factor)];
+}
+
+/** 色散用的可见光谱采样波长（nm），红→紫 */
+export const DISPERSION_WAVELENGTHS = [700, 660, 620, 580, 540, 500, 460, 420];

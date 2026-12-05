@@ -568,3 +568,21 @@ canvas {
 .lobby-help:active {
   background: rgba(59,130,246,0.25);
 }
+
+/* ---- 色散开关 ---- */
+.dispersion-toggle {
+  padding: 4px 14px;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+  color: #c0c7d2;
+  font-size: 12px;
+  cursor: pointer;
+  min-width: 44px;
+}
+
+.dispersion-toggle.on {
+  background: rgba(59,130,246,0.45);
+  border-color: #3b82f6;
+  color: #fff;
+}

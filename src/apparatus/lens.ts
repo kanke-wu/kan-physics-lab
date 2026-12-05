@@ -9,6 +9,9 @@ import {
   traceRays,
   type ImagingResult,
   type LensOpticsInput,
+  focalLengthForWavelength,
+  wavelengthToRGB,
+  DISPERSION_WAVELENGTHS,
 } from '../core/optics';
 import { drawCandleImage, candleTip } from './candle';
 
@@ -232,6 +235,40 @@ export function renderLensImaging(
       for (let i = 1; i < ray.dashed.length; i++) ctx.lineTo(...screen(rc, ray.dashed[i]));
       ctx.stroke();
       ctx.restore();
+    }
+  }
+  // ===== 色散层：白光经透镜按波长散开成彩虹 =====
+  if ((scene as { dispersion?: boolean }).dispersion) {
+    const O = input.opticalCenter;
+    const f0 = lens.params.f;
+    const top = O.y + 7;
+    const bot = O.y - 7;
+    const y = Math.max(bot, Math.min(top, input.objectTip.y));
+    const atLens: Vec2 = { x: O.x, y };
+    // 入射白光（从物体顶点水平到透镜）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    const wa = screen(rc, input.objectTip);
+    const wb = screen(rc, atLens);
+    ctx.moveTo(wa[0], wa[1]);
+    ctx.lineTo(wb[0], wb[1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    // 出射彩虹：每个波长折射到自己的焦点
+    for (const wl of DISPERSION_WAVELENGTHS) {
+      const fw = focalLengthForWavelength(f0, wl);
+      const focus: Vec2 = { x: O.x + fw, y: O.y };
+      const dirx = focus.x - atLens.x;
+      const diry = focus.y - atLens.y;
+      const len = Math.hypot(dirx, diry) || 1;
+      const ext = Math.max(Math.abs(dirx) + 6, 16);
+      const end: Vec2 = { x: atLens.x + (dirx / len) * ext, y: atLens.y + (diry / len) * ext };
+      const rrggbb = wavelengthToRGB(wl);
+      drawBeam([atLens, end], `rgba(${rrggbb[0]},${rrggbb[1]},${rrggbb[2]},0.9)`, 1.4);
     }
   }
   // ===== 第三步：流动光点（光沿光线传播的动效） =====

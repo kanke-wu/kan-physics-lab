@@ -89,6 +89,8 @@ export interface SceneContext {
   readonly time: number;
   /** 当前被拖拽的器材 id，null 表示无 */
   readonly draggingId: string | null;
+  /** 白光色散开关 */
+  readonly dispersion: boolean;
   /** 记录一条实验数据 */
   record(key: string, value: number): void;
 }
