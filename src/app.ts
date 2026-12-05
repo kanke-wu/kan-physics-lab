@@ -48,6 +48,7 @@ export class App {
     this.interaction = new Interaction(this.canvas, this.cam, this.scene);
     new ApparatusDrawer(this.root, this.scene);
     this.toolbar = new Toolbar(this.root, this.scene);
+    this.toolbar.onExit = () => this.goLobby();
     new ParamPanel(this.root, this.scene);
     this.info = new InfoPanel(this.root, this.scene);
     this.selection = new SelectionUI(this.root, this.cam, this.scene, this.interaction);

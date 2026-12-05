@@ -12,6 +12,7 @@ export class Toolbar {
   private menu: HTMLElement;
   private scene: Scene;
   private open = false;
+  onExit: (() => void) | null = null;
 
   constructor(parent: HTMLElement, scene: Scene) {
     this.scene = scene;
@@ -30,6 +31,7 @@ export class Toolbar {
     this.menu.className = 'toolbar-menu';
     this.wrap.appendChild(this.menu);
 
+    this.btn('返回主页', () => this.onExit?.());
     this.btn('默认实验', () => this.setupLensDemo());
     this.btn('存档', () => this.save());
     this.btn('读档', () => this.load());

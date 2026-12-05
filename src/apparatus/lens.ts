@@ -234,4 +234,38 @@ export function renderLensImaging(
       ctx.restore();
     }
   }
+  // ===== 第三步：流动光点（光沿光线传播的动效） =====
+  const flowT = scene.time * 0.7;
+  for (const ray of rays) {
+    const pts = ray.solid;
+    if (pts.length < 2) continue;
+    const segs: Array<{ a: [number, number]; b: [number, number]; len: number }> = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = screen(rc, pts[i]);
+      const b = screen(rc, pts[i + 1]);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      segs.push({ a, b, len });
+      total += len;
+    }
+    for (const phase of [0, 0.5]) {
+      let d = ((flowT + phase) % 1) * total;
+      for (const s of segs) {
+        if (d <= s.len) {
+          const k = s.len === 0 ? 0 : d / s.len;
+          const x = s.a[0] + (s.b[0] - s.a[0]) * k;
+          const y = s.a[1] + (s.b[1] - s.a[1]) * k;
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, 5);
+          grad.addColorStop(0, 'rgba(255,244,210,0.95)');
+          grad.addColorStop(1, 'rgba(255,200,80,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        d -= s.len;
+      }
+    }
+  }
 }
