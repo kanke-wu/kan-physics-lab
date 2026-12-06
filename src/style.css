@@ -25,86 +25,278 @@ canvas {
   height: 100%;
 }
 
-/* ---- 器材库三角展开键（固定右缘） ---- */
+:root {
+  /* 器材库面板宽度：展开键与面板共用，改一处即可 */
+  --drawer-w: 236px;
+}
+
+/* ---- 器材库：右缘展开键 ---- */
 .drawer-toggle {
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 30px;
-  height: 64px;
-  border: none;
-  border-radius: 12px 0 0 12px;
-  background: rgba(30,34,42,0.95);
-  color: #cfd6e0;
-  font-size: 18px;
+  width: 26px;
+  height: 76px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-right: none;
+  border-radius: 14px 0 0 14px;
+  background: rgba(20,23,30,0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #9aa6bd;
+  font-size: 12px;
+  line-height: 1;
   cursor: pointer;
   z-index: 12;
-  box-shadow: -2px 0 10px rgba(0,0,0,0.35);
-  transition: right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-  line-height: 1;
+  box-shadow: -2px 0 16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s, background 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ---- 器材库抽屉（右侧滑出） ---- */
+.drawer-toggle:active {
+  color: #6f9cf5;
+  background: rgba(30,36,50,0.86);
+}
+
+.drawer-toggle.open {
+  right: var(--drawer-w);
+}
+
+/* ---- 器材库抽屉（右侧滑出，玻璃拟态） ---- */
 .drawer {
   position: absolute;
-  right: -230px;          /* 默认藏在屏幕外 */
+  right: calc(-1 * var(--drawer-w) - 16px);
   top: 50%;
   transform: translateY(-50%);
-  width: 210px;
-  background: rgba(24,27,34,0.96);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px 0 0 12px;
-  box-shadow: -4px 0 20px rgba(0,0,0,0.4);
-  padding: 10px 12px;
+  width: var(--drawer-w);
+  max-height: min(560px, 78vh);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 0 14px;
+  border-radius: 18px 0 0 18px;
   z-index: 11;
-  transition: right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .drawer.open {
   right: 0;
 }
 
-.drawer-toggle.open {
-  right: 210px;
+/* 玻璃单独一层：模糊层不随内容滚动，滑入时不会留下浅色条纹
+   （手法来自 mrcouscous49-ui/glass-nav-card，MIT） */
+.drawer-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px 0 0 18px;
+  background: linear-gradient(160deg, rgba(30,36,50,0.86) 0%, rgba(16,18,24,0.93) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-right: none;
+  box-shadow: -8px 0 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.07);
+  pointer-events: none;
+}
+
+/* 头部：眉标 + 标题 + 数量 */
+.drawer-head {
+  position: relative;
+  flex: none;
+  padding: 0 18px;
+}
+
+.drawer-eyebrow {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.30em;
+  text-indent: 0.30em;
+  color: #6f9cf5;
+  margin-bottom: 8px;
 }
 
 .drawer-title {
-  font-size: 12px;
-  color: #8a94a6;
-  padding: 2px 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #eef1f7;
+  letter-spacing: 0.02em;
+}
+
+.drawer-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: #8fa6d8;
+  background: rgba(111,156,245,0.14);
+  border: 1px solid rgba(111,156,245,0.28);
+  border-radius: 999px;
+  padding: 1px 7px;
+  line-height: 1.5;
+}
+
+/* 细分隔线：中间亮两头淡 */
+.drawer-rule {
+  flex: none;
+  height: 1px;
+  margin: 13px 18px 10px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.16), rgba(255,255,255,0.02));
 }
 
 .drawer-list {
+  position: relative;
+  /* 不用 flex:1：父容器高度由内容决定，flex 基准 0 会让列表塌成 0 高 */
+  flex: none;
+  max-height: min(440px, 62vh);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+  padding: 0 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
+.drawer-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* 条目：左序号 + 中（名称/说明）+ 右加号 */
 .drawer-item {
+  position: relative;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  width: 100%;
   padding: 9px 8px;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  background: rgba(255,255,255,0.04);
-  cursor: pointer;
-  font-size: 13px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
   color: #e6e9ef;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 左侧竖条：按下 / hover 时升起 */
+.drawer-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 0;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #6f9cf5, #8a7df0);
+  transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .drawer-item:active {
-  background: rgba(59,130,246,0.2);
+  background: rgba(111,156,245,0.12);
 }
 
-.drawer-item .icon {
-  font-size: 20px;
-  line-height: 1;
+.drawer-item:active::before {
+  height: 60%;
 }
 
-.drawer-item .label {
+.drawer-item .idx {
+  flex: none;
+  width: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #5d687d;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.drawer-item .body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.drawer-item .name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #eef1f7;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-item .desc {
+  font-size: 10px;
+  color: #77839a;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-item .plus {
+  flex: none;
+  font-size: 14px;
+  color: #64708a;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.drawer-item:active .plus {
+  color: #8ab0ff;
+  transform: scale(1.15);
+}
+
+/* 底部轻提示：放入器材后回显 */
+.drawer-flash {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translate(-50%, 8px);
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(111,156,245,0.16);
+  border: 1px solid rgba(111,156,245,0.30);
+  color: #cfe0ff;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.drawer-flash.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (hover: hover) {
+  .drawer-item:hover {
+    background: rgba(255,255,255,0.055);
+  }
+
+  .drawer-item:hover::before {
+    height: 60%;
+  }
+
+  .drawer-item:hover .plus {
+    color: #8ab0ff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer-toggle,
+  .drawer-item,
+  .drawer-item::before,
+  .drawer-flash {
+    transition: none;
+  }
 }
 
 /* ---- 齿轮设置键（右上角） ---- */
