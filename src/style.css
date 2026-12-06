@@ -313,69 +313,179 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 35%, #1c1e24 0%, #141519 55%, #0a0a0d 100%);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 8%, #1e2533 0%, #14161c 42%, #09090c 100%);
   z-index: 20;
 }
 
+/* 顶部光晕：纯 CSS 渐变，无图片 */
+.lobby-glow {
+  position: absolute;
+  top: -34%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 132%;
+  height: 74%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(59,130,246,0.20) 0%, rgba(139,92,246,0.10) 38%, transparent 68%);
+  filter: blur(6px);
+}
+
 .lobby-inner {
+  position: relative;
+  z-index: 2;
+  width: min(600px, 92vw);
+  padding: 24px 0;
   text-align: center;
-  padding: 20px;
+  animation: lobbyFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 顶部小标：字距拉开的英文眉标 */
+.lobby-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: #6f9cf5;
+  margin-bottom: 14px;
 }
 
 .lobby-title {
-  font-size: 32px;
-  color: #f0f2f6;
-  margin: 0 0 6px;
+  font-size: clamp(26px, 7vw, 34px);
+  margin: 0 0 10px;
   font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  background: linear-gradient(135deg, #f2f5fa 0%, #b9cdf2 46%, #8a7df0 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lobbyFlow 7s ease infinite;
 }
 
 .lobby-sub {
-  font-size: 15px;
-  color: #8a94a6;
-  margin: 0 0 28px;
+  font-size: 13px;
+  color: #7d879a;
+  letter-spacing: 0.04em;
+  margin: 0 0 22px;
+}
+
+/* 细分隔线：中间亮两头淡 */
+.lobby-divider {
+  width: min(420px, 74vw);
+  height: 1px;
+  margin: 0 auto 22px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.20), transparent);
 }
 
 .lobby-cards {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   align-items: stretch;
-  width: min(560px, 90vw);
+  width: 100%;
   margin: 0 auto;
 }
 
+/* 横条卡片：左序号 + 左说明，右标题 */
 .lobby-card {
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 22px;
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px;
-  background: rgba(30,34,42,0.9);
-  color: #e6e9ef;
+  gap: 14px;
+  width: 100%;
+  padding: 17px 22px;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 11px;
+  background: rgba(23,26,34,0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #e8ebf2;
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
   text-align: left;
+  font-family: inherit;
+  overflow: hidden;
+  animation: lobbyFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.22s ease, background 0.22s ease,
+              transform 0.16s ease, box-shadow 0.22s ease;
+}
+
+/* 左侧竖直高光条，hover/active 时点亮 */
+.lobby-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.lobby-card:hover {
+  border-color: rgba(110,160,255,0.38);
+  background: rgba(30,36,48,0.86);
+  box-shadow: 0 8px 26px rgba(0,0,0,0.34), 0 0 0 1px rgba(110,160,255,0.10);
+}
+
+.lobby-card:hover::before {
+  opacity: 1;
 }
 
 .lobby-card:active {
-  transform: scale(0.96);
-  border-color: #3b82f6;
+  transform: scale(0.985);
+  border-color: rgba(120,170,255,0.55);
 }
 
-.lobby-name {
-  font-size: 18px;
-  font-weight: 600;
-  white-space: nowrap;
+.lobby-idx {
   flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #5d6a80;
+  font-variant-numeric: tabular-nums;
 }
 
 .lobby-desc {
-  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
   color: #8a94a6;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+.lobby-name {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #eef1f7;
+  margin-left: auto;
+}
+
+.lobby-foot {
+  margin-top: 24px;
+}
+
+@keyframes lobbyFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lobbyFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-inner, .lobby-card, .lobby-title { animation: none; }
 }
 
 /* ---- 探究模式面板（底部居中） ---- */
