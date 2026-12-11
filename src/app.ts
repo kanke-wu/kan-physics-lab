@@ -74,6 +74,7 @@ export class App {
   }
 
   private enterMode(m: EnterMode): void {
+    this.root.classList.remove('mode-lobby');
     // 摆好标准实验
     this.setupExperiment();
     if (m === 'sandbox') {
@@ -103,6 +104,7 @@ export class App {
   private goLobby(): void {
     this.route = 'lobby';
     this.scene.clear();
+    this.root.classList.add('mode-lobby');
     this.setSandboxUI(false);
     this.guided?.hide();
     this.exam?.hide();

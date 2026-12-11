@@ -964,3 +964,23 @@ canvas {
   border-color: var(--accent);
   color: var(--ink-0);
 }
+
+/* ---- 模式显隐：场景 UI 默认收起，仅自由探索模式展开 ----
+   之前 app.ts 的 setSandboxUI() 只切换了一个没有样式的类名，
+   导致大厅/探究/考试模式下参数面板与器材库仍叠在画面上。 */
+.drawer-toggle,
+.drawer,
+.param-panel,
+.info-panel,
+.selection-ui {
+  display: none;
+}
+
+.mode-sandbox .drawer-toggle { display: block; }
+.mode-sandbox .drawer { display: flex; }
+.mode-sandbox .param-panel,
+.mode-sandbox .info-panel { display: block; }
+.mode-sandbox .selection-ui { display: flex; }
+
+/* 大厅没有场景可操作，齿轮菜单一并收起 */
+.mode-lobby .toolbar { display: none; }
