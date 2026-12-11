@@ -31,11 +31,6 @@ export class Lobby {
     const inner = document.createElement('div');
     inner.className = 'lobby-inner';
 
-    // 顶部光晕层（纯 CSS，无图片）
-    const glowLayer = document.createElement('div');
-    glowLayer.className = 'lobby-glow';
-    this.el.appendChild(glowLayer);
-
     const eyebrow = document.createElement('div');
     eyebrow.className = 'lobby-eyebrow';
     eyebrow.textContent = 'OPTICS LAB';
